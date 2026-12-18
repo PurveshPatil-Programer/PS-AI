@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PS AI - Your Learning Partner</title>
+
+<style>
+:root{
+--bg:#f3f6ff;
+--panel:#fff;
+--text:#17213b;
+--muted:#78839d;
+--primary:#6558e8;
+--soft:#eeedff;
+--border:#e5e9f3;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+}
+body.dark{
+--bg:#101526;
+--panel:#1b2439;
+--text:#f4f6ff;
+--muted:#aab4cb;
+--soft:#2c3152;
+--border:#303b53;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:850px;margin:auto;min-height:100vh;padding-bottom:85px}
+header{
+padding:19px 18px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+}
+.brand{font-size:23px;font-weight:800;color:var(--primary)}
+.online{font-size:12px;color:#18a66a}
+.page{display:none;padding:10px 18px 25px}
+.page.active{display:block}
+h1{font-size:27px;margin:12px 0 8px}
+h2{font-size:19px;margin:20px 0 12px}
+p{color:var(--muted);line-height:1.5}
+
+.main-logo{
+height:190px;
+background:linear-gradient(135deg,#19294b,#253b70);
+border-radius:22px;
+display:flex;
+justify-content:center;
+align-items:center;
+margin-bottom:25px;
+overflow:hidden;
+padding:12px;
+}
+.logo-image{
+width:100%;
+height:100%;
+object-fit:contain;
+}
+
+.card{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:17px;
+padding:16px;
+margin-bottom:12px;
+}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.goal{
+text-align:left;
+min-height:105px;
+border:1px solid var(--border);
+border-radius:16px;
+background:var(--panel);
+color:var(--text);
+padding:15px;
+}
+.goal strong{display:block;margin-top:10px}
+.goal span{font-size:25px}
+
+.primary,.secondary,.danger{
+border:0;
+border-radius:12px;
+padding:12px 16px;
+}
+.primary{background:var(--primary);color:white}
+.secondary{background:var(--soft);color:var(--primary)}
+.danger{background:#ffe8e8;color:#c33}
+.full{width:100%}
+
+input,textarea,select{
+width:100%;
+border:1px solid var(--border);
+border-radius:12px;
+padding:13px;
+background:var(--panel);
+color:var(--text);
+outline:none;
+margin:6px 0;
+}
+textarea{resize:vertical;min-height:75px}
+
+.bottom-nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+max-width:850px;
+margin:auto;
+background:var(--panel);
+border-top:1px solid var(--border);
+display:grid;
+grid-template-columns:repeat(4,1fr);
+padding:9px 4px calc(9px + env(safe-area-inset-bottom));
+z-index:5;
+}
+.nav-btn{
+border:0;
+background:none;
+color:var(--muted);
+padding:7px 2px;
+font-size:12px;
+}
+.nav-btn span{display:block;font-size:20px;margin-bottom:4px}
+.nav-btn.active{color:var(--primary);font-weight:bold}
+
+.subjects{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.subject{
+border:1px solid var(--border);
+border-radius:12px;
+background:var(--panel);
+color:var(--text);
+padding:12px 3px;
+font-size:12px;
+}
+.subject.active{
+background:var(--soft);
+border-color:var(--primary);
+color:var(--primary);
+}
+
+.chat-list{margin-top:15px}
+.chat-item{
+display:flex;
+align-items:center;
+gap:8px;
+border-bottom:1px solid var(--border);
+padding:12px 2px;
+}
+.chat-open{
+flex:1;
+text-align:left;
+border:0;
+background:none;
+color:var(--text);
+padding:6px;
+}
+.chat-open small{display:block;color:var(--muted);margin-top:4px}
+
+.messages{
+min-height:190px;
+max-height:42vh;
+overflow:auto;
+padding:10px 0;
+}
+.message{
+max-width:88%;
+padding:12px 14px;
+border-radius:15px;
+margin:9px 0;
+line-height:1.5;
+white-space:pre-wrap;
+}
+.user-msg{background:var(--primary);color:white;margin-left:auto}
+.ai-msg{background:var(--soft);color:var(--text);margin-right:auto}
+
+.chat-compose{display:flex;gap:7px;align-items:center}
+.chat-compose input{margin:0;min-width:0}
+.chat-compose button{white-space:nowrap}
+.item-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item-row button{flex-shrink:0}
+
+.setting-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+padding:14px 0;
+border-bottom:1px solid var(--border);
+}
+.small{font-size:12px;color:var(--muted)}
+#loginScreen{max-width:440px;margin:8vh auto;padding:20px}
+#loginScreen .card{padding:24px}
+.hidden{display:none!important}
+
+/* ABOUT PROFILE */
+.profile-card{text-align:center;padding:22px}
+.profile-photo{
+width:125px;
+height:125px;
+border-radius:50%;
+object-fit:cover;
+border:4px solid var(--primary);
+margin:5px auto 12px;
+display:block;
+background:var(--soft);
+}
+.profile-name{font-size:22px;font-weight:800;margin:8px 0}
+.profile-email{
+display:inline-block;
+color:var(--primary);
+text-decoration:none;
+overflow-wrap:anywhere;
+margin:8px 0;
+}
+.profile-tag{
+background:var(--soft);
+color:var(--primary);
+display:inline-block;
+padding:8px 15px;
+border-radius:20px;
+font-size:12px;
+}
+.about-info{
+text-align:left;
+border-bottom:1px solid var(--border);
+padding:12px 0;
+}
+.about-info:last-child{border:0}
+
+@media(max-width:390px){
+.subjects{grid-template-columns:repeat(2,1fr)}
+h1{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+<div class="main-logo">
+<div style="font-size:38px;font-weight:900;color:white">PS AI</div>
+</div>
+
+<div class="card">
+<h1>Hi, Welcome to PS AI!</h1>
+<p>Learn something new every day.</p>
+
+<div id="loginForm">
+<h2>Login</h2>
+<input id="loginName" placeholder="Your name">
+<input id="loginEmail" type="email" placeholder="Email address">
+<input id="loginPassword" type="password" placeholder="Password">
+<button class="primary full" onclick="login()">Login</button>
+<p class="small">New here? <a href="#" onclick="showSignup();return false">Create an account</a></p>
+<p class="small"><a href="#" onclick="forgotPassword();return false">Forgot Password?</a></p>
+</div>
+
+<div id="signupForm" class="hidden">
+<h2>Create Account</h2>
+<input id="signupName" placeholder="Your name">
+<input id="signupEmail" type="email" placeholder="Email address">
+<input id="signupPassword" type="password" placeholder="Create password">
+<button class="primary full" onclick="signup()">Sign Up</button>
+<p class="small">Already registered? <a href="#" onclick="showLogin();return false">Login</a></p>
+</div>
+</div>
+<p class="small" style="text-align:center">PS AI · Student Learning App</p>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="app hidden">
+
+<header>
+<div class="brand">PS AI</div>
+<div class="online">● Online Demo</div>
+</header>
+
+<!-- HOME -->
+<section id="homePage" class="page active">
+
+<div class="main-logo">
+<img src="ps-ai-logo.png" alt="PS AI Logo" class="logo-image">
+</div>
+
+<h1 id="welcomeText">Hello, Student!</h1>
+<p>What would you like to learn today?</p>
+
+<h2>Your Learning Goals</h2>
+
+<div class="goal-grid">
+<button class="goal" onclick="openSubject('Math')"><span>📐</span><strong>Math</strong><small class="small">Learn step by step</small></button>
+<button class="goal" onclick="openSubject('Science')"><span>🔬</span><strong>Science</strong><small class="small">Explore the world</small></button>
+<button class="goal" onclick="openSubject('Coding')"><span>💻</span><strong>Coding</strong><small class="small">Build your skills</small></button>
+<button class="goal" onclick="openSubject('Language')"><span>🌍</span><strong>Language</strong><small class="small">Improve communication</small></button>
+</div>
+
+<h2>Ask PS AI</h2>
+<div class="card">
+<textarea id="homeQuestion" placeholder="What do you want to learn today?"></textarea>
+<button class="primary full" onclick="askFromHome()">Ask PS AI →</button>
+</div>
+</section>
+
+<!-- CHAT -->
+<section id="chatPage" class="page">
+
+<h1>Chat with PS AI</h1>
+<p>Your learning conversations in one place.</p>
+<button class="primary" onclick="newChat()">＋ New Chat</button>
+
+<h2>Choose a Subject</h2>
+<div class="subjects">
+<button class="subject active" onclick="selectSubject('Math',this)">📐 Math</button>
+<button class="subject" onclick="selectSubject('Science',this)">🔬 Science</button>
+<button class="subject" onclick="selectSubject('Coding',this)">💻 Coding</button>
+<button class="subject" onclick="selectSubject('Language',this)">🌍 Language</button>
+</div>
+
+<div class="card" style="margin-top:15px">
+<div class="item-row">
+<strong id="chatTitle">Math Chat</strong>
+<button class="secondary" onclick="newChat()">New</button>
+</div>
+
+<div id="messages" class="messages">
+<div class="message ai-msg">Hello! 👋 Welcome to PS AI. What would you like to learn?</div>
+</div>
+
+<div class="chat-compose">
+<input id="chatInput" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button class="primary" onclick="sendMessage()">Send</button>
+</div>
+<p class="small">Demo Mode: Real AI connection will be added later.</p>
+</div>
+
+<h2>Chat History</h2>
+<input id="searchChats" placeholder="Search chats..." oninput="renderHistory()">
+<div id="chatHistory" class="chat-list"></div>
+</section>
+
+<!-- LIBRARY -->
+<section id="libraryPage" class="page">
+
+<h1>My Library</h1>
+<p>Your saved learning resources.</p>
+
+<div class="card">
+<h2>＋ Add to My Notes</h2>
+<input id="noteTitle" placeholder="Note title">
+<textarea id="noteContent" placeholder="Write your notes here..."></textarea>
+<button class="primary full" onclick="addNote()">Save Note</button>
+</div>
+
+<div class="card">
+<h2>My Notes</h2>
+<div id="notesList"></div>
+</div>
+
+<div class="card">
+<h2>Saved Chats</h2>
+<p class="small">Your conversations are available in Chat History.</p>
+<button class="secondary full" onclick="showPage('chatPage')">Open Chat History</button>
+</div>
+
+<div class="card">
+<h2>Study Materials</h2>
+<p>Learning materials will appear here.</p>
+</div>
+
+<div class="card">
+<h2>Bookmarks</h2>
+<p>Bookmarked learning resources will appear here.</p>
+</div>
+
+<div class="card">
+<h2>My Projects</h2>
+<p>Your learning projects will appear here.</p>
+</div>
+
+<div class="card">
+<h2>Provided Notes</h2>
+<p>Notes provided by PS AI will appear here.</p>
+</div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settingsPage" class="page">
+
+<h1>Settings</h1>
+
+<div class="card">
+
+<div class="setting-row">
+<div><strong>Dark Mode</strong><div class="small">Use a darker appearance</div></div>
+<input style="width:auto" type="checkbox" id="darkToggle" onchange="toggleDark()">
+</div>
+
+<div class="setting-row">
+<div><strong>Light Mode</strong><div class="small">Use a lighter appearance</div></div>
+<button class="secondary" onclick="setLight()">Apply</button>
+</div>
+
+<div class="setting-row">
+<div><strong>Language Selection</strong><div class="small">Choose your preferred language</div></div>
+<select id="languageSelect" style="width:125px" onchange="saveLanguage()">
+<option>English</option>
+<option>Hindi</option>
+<option>Marathi</option>
+</select>
+</div>
+
+<div class="setting-row">
+<div><strong>Notifications</strong><div class="small">Demo preference only</div></div>
+<input style="width:auto" type="checkbox" id="notificationToggle">
+</div>
+</div>
+
+<div class="card">
+<h2>Account Settings</h2>
+<p id="accountInfo">Student account</p>
+<button class="danger full" onclick="logout()">Log Out</button>
+</div>
+
+<!-- ABOUT PS AI -->
+<div class="card">
+<h2>About PS AI</h2>
+<p>Meet the creator of PS AI.</p>
+
+<div class="profile-card">
+
+<img
+src="purvesh-photo.png"
+alt="Purvesh Patil Profile"
+class="profile-photo"
+>
+
+<div class="profile-name">Purvesh Patil</div>
+
+<div class="profile-tag">FOUNDER & CREATOR OF PS AI</div>
+
+<p>Student · Coding Enthusiast · Future Software Engineer</p>
+
+<a class="profile-email" href="mailto:purveshspatil1122@gmail.com">
+purveshspatil1122@gmail.com
+</a>
+
+</div>
+
+<div class="about-info">
+<strong>App Name</strong>
+<p>PS AI</p>
+</div>
+
+<div class="about-info">
+<strong>Tagline</strong>
+<p>Your Learning Partner</p>
+</div>
+
+<div class="about-info">
+<strong>About Creator</strong>
+<p>Created with passion by Purvesh Patil to make learning simple, easy and enjoyable for students.</p>
+</div>
+
+<div class="about-info">
+<strong>App Version</strong>
+<p>Version 1.0</p>
+</div>
+
+<div class="about-info">
+<strong>Our Mission</strong>
+<p>Making education easier through technology and AI.</p>
+</div>
+</div>
+
+<div class="card">
+<h2>Help & Support</h2>
+<p>For general enquiries, contact the creator:</p>
+<a class="profile-email" href="mailto:purveshspatil1122@gmail.com">Email PS AI Creator</a>
+</div>
+
+<p class="small" style="text-align:center">PS AI · Your Learning Partner</p>
+</section>
+
+<!-- NAVIGATION -->
+<nav class="bottom-nav">
+<button class="nav-btn active" data-page="homePage" onclick="showPage('homePage')"><span>⌂</span>Home</button>
+<button class="nav-btn" data-page="chatPage" onclick="showPage('chatPage')"><span>▤</span>Chat</button>
+<button class="nav-btn" data-page="libraryPage" onclick="showPage('libraryPage')"><span>▣</span>Library</button>
+<button class="nav-btn" data-page="settingsPage" onclick="showPage('settingsPage')"><span>⚙</span>Settings</button>
+</nav>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let user=JSON.parse(localStorage.getItem("psaiUser")||"null");
+let chats=JSON.parse(localStorage.getItem("psaiChats")||"[]");
+let notes=JSON.parse(localStorage.getItem("psaiNotes")||"[]");
+
+let currentChatId=null;
+let currentSubject="Math";
+
+function saveData(){
+localStorage.setItem("psaiChats",JSON.stringify(chats));
+localStorage.setItem("psaiNotes",JSON.stringify(notes));
+}
+
+function showSignup(){
+$("loginForm").classList.add("hidden");
+$("signupForm").classList.remove("hidden");
+}
+
+function showLogin(){
+$("signupForm").classList.add("hidden");
+$("loginForm").classList.remove("hidden");
+}
+
+function signup(){
+const name=$("signupName").value.trim();
+const email=$("signupEmail").value.trim();
+const password=$("signupPassword").value;
+
+if(!name||!email||!password){alert("Please fill all fields.");return}
+if(!email.includes("@")){alert("Enter a valid email address.");return}
+
+user={name,email};
+localStorage.setItem("psaiUser",JSON.stringify(user));
+enterApp();
+}
+
+function login(){
+const name=$("loginName").value.trim();
+const email=$("loginEmail").value.trim();
+
+if(!name||!email){alert("Please enter your name and email.");return}
+if(!email.includes("@")){alert("Enter a valid email address.");return}
+
+user={name,email};
+localStorage.setItem("psaiUser",JSON.stringify(user));
+enterApp();
+}
+
+function forgotPassword(){
+alert("This demo does not have password recovery yet.");
+}
+
+function enterApp(){
+$("loginScreen").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("welcomeText").textContent="Hello, "+user.name+"!";
+$("accountInfo").textContent=user.name+" · "+user.email;
+renderHistory();
+renderNotes();
+}
+
+function logout(){
+localStorage.removeItem("psaiUser");
+user=null;
+$("app").classList.add("hidden");
+$("loginScreen").classList.remove("hidden");
+}
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+$(id).classList.add("active");
+
+document.querySelectorAll(".nav-btn").forEach(b=>{
+b.classList.toggle("active",b.dataset.page===id);
+});
+
+if(id==="libraryPage")renderNotes();
+if(id==="chatPage")renderHistory();
+}
+
+function openSubject(subject){
+currentSubject=subject;
+showPage("chatPage");
+
+document.querySelectorAll(".subject").forEach(b=>{
+b.classList.toggle("active",b.textContent.includes(subject));
+});
+
+newChat();
+}
+
+function selectSubject(subject,button){
+currentSubject=subject;
+document.querySelectorAll(".subject").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+newChat();
+}
+
+function newChat(){
+const chat={
+id:Date.now().toString(),
+subject:currentSubject,
+title:"New "+currentSubject+" Chat",
+messages:[]
+};
+
+chats.unshift(chat);
+currentChatId=chat.id;
+saveData();
+renderMessages();
+renderHistory();
+}
+
+function currentChat(){
+return chats.find(c=>c.id===currentChatId);
+}
+
+function renderMessages(){
+const chat=currentChat();
+$("chatTitle").textContent=chat?chat.title:currentSubject+" Chat";
+$("messages").innerHTML="";
+
+if(!chat||!chat.messages.length){
+$("messages").innerHTML='<div class="message ai-msg">Hello! 👋 Ask me a question about '+currentSubject+'.</div>';
+return;
+}
+
+chat.messages.forEach(m=>{
+const div=document.createElement("div");
+div.className="message "+(m.role==="user"?"user-msg":"ai-msg");
+div.textContent=m.text;
+$("messages").appendChild(div);
+});
+
+$("messages").scrollTop=$("messages").scrollHeight;
+}
+
+function sendMessage(){
+const text=$("chatInput").value.trim();
+if(!text)return;
+if(!currentChat())newChat();
+
+const chat=currentChat();
+chat.messages.push({role:"user",text});
+
+if(chat.messages.length===1)chat.title=text.slice(0,32);
+
+chat.messages.push({
+role:"ai",
+text:"Thanks for your question! This is the PS AI demo. Real AI answers and step-by-step teaching will be available after the AI connection is added."
+});
+
+$("chatInput").value="";
+saveData();
+renderMessages();
+renderHistory();
+}
+
+function renderHistory(){
+const list=$("chatHistory");
+if(!list)return;
+
+list.innerHTML="";
+const query=($("searchChats")?.value||"").toLowerCase();
+
+chats.filter(c=>(c.title+" "+c.subject).toLowerCase().includes(query)).forEach(chat=>{
+
+const row=document.createElement("div");
+row.className="chat-item";
+
+const open=document.createElement("button");
+open.className="chat-open";
+open.innerHTML="<strong></strong><small></small>";
+open.querySelector("strong").textContent=chat.title;
+open.querySelector("small").textContent=chat.subject+" · "+chat.messages.length+" messages";
+
+open.onclick=()=>{
+currentChatId=chat.id;
+currentSubject=chat.subject;
+showPage("chatPage");
+renderMessages();
+
+document.querySelectorAll(".subject").forEach(b=>{
+b.classList.toggle("active",b.textContent.includes(currentSubject));
+});
+};
+
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="Delete";
+
+del.onclick=()=>{
+if(confirm("Delete this chat?")){
+chats=chats.filter(c=>c.id!==chat.id);
+if(currentChatId===chat.id)currentChatId=null;
+saveData();
+renderHistory();
+renderMessages();
+}
+};
+
+row.append(open,del);
+list.appendChild(row);
+});
+
+if(!list.children.length){
+list.innerHTML='<p class="small">No chats found.</p>';
+}
+}
+
+function askFromHome(){
+const q=$("homeQuestion").value.trim();
+if(!q){alert("Please type your question first.");return}
+
+currentSubject="General";
+showPage("chatPage");
+newChat();
+$("chatInput").value=q;
+sendMessage();
+$("homeQuestion").value="";
+}
+
+function addNote(){
+const title=$("noteTitle").value.trim();
+const content=$("noteContent").value.trim();
+
+if(!title||!content){alert("Please enter a title and note.");return}
+
+notes.unshift({id:Date.now(),title,content});
+saveData();
+
+$("noteTitle").value="";
+$("noteContent").value="";
+renderNotes();
+}
+
+function renderNotes(){
+const list=$("notesList");
+if(!list)return;
+
+list.innerHTML="";
+
+notes.forEach(note=>{
+const card=document.createElement("div");
+card.className="card";
+
+const title=document.createElement("strong");
+title.textContent=note.title;
+
+const content=document.createElement("p");
+content.textContent=note.content;
+
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="Delete";
+
+del.onclick=()=>{
+notes=notes.filter(n=>n.id!==note.id);
+saveData();
+renderNotes();
+};
+
+card.append(title,content,del);
+list.appendChild(card);
+});
+
+if(!notes.length){
+list.innerHTML='<p class="small">No notes saved yet.</p>';
+}
+}
+
+function toggleDark(){
+document.body.classList.toggle("dark",$("darkToggle").checked);
+localStorage.setItem("psaiDark",$("darkToggle").checked?"yes":"no");
+}
+
+function setLight(){
+$("darkToggle").checked=false;
+document.body.classList.remove("dark");
+localStorage.setItem("psaiDark","no");
+}
+
+function saveLanguage(){
+localStorage.setItem("psaiLanguage",$("languageSelect").value);
+}
+
+(function init(){
+const dark=localStorage.getItem("psaiDark")==="yes";
+document.body.classList.toggle("dark",dark);
+$("darkToggle").checked=dark;
+
+$("languageSelect").value=localStorage.getItem("psaiLanguage")||"English";
+
+if(user)enterApp();
+})();
+</script>
+
+</body>
+</html>
